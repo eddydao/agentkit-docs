@@ -1,0 +1,148 @@
+---
+title: Tìm lý do trang marketing không chuyển đổi với ak-page-cro
+description: Tìm lý do trang chủ, landing, pricing, tính năng, so sánh hoặc blog không chuyển đổi và nhận bản review bốn phần đã xếp ưu tiên.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+Dùng Skill `ak-page-cro` của Marketing Kit để tìm lý do một trang marketing không chuyển đổi. Skill xác
+định loại trang và mục tiêu chuyển đổi chính duy nhất, rồi đưa ra danh sách thay
+đổi theo thứ tự ưu tiên cùng các phương án copy để bạn duyệt. Skill không sửa
+hay publish trang, cũng không thiết kế hoặc chạy experiment.
+
+## Chọn ak-page-cro cho trang marketing
+
+### Dùng ak-page-cro khi
+
+- Trang có người vào nhưng quá ít người làm bước tiếp theo.
+- Bạn muốn kiểm tra giá trị đề xuất, headline, lời kêu gọi hành động (CTA), cấu
+  trúc trang, bằng chứng xã hội, cách xử lý phản đối và ma sát trên một trang.
+- Bạn cần ý tưởng kiểm thử và phương án copy có kèm lý do.
+
+### Chọn workflow khác khi
+
+- Vấn đề nằm ở form lead, liên hệ, demo hoặc checkout. Dùng
+  [`ak-form-cro`](../kits/marketing/skills/form-cro). Nếu trang đang review có form, `ak-page-cro` ghi
+  nhận và để phần form cho Skill đó.
+- Người dùng đăng ký xong nhưng không kích hoạt: lần dùng đầu, empty state, giá
+  trị đầu tiên. Dùng [`ak-onboarding-cro`](../kits/marketing/skills/onboarding-cro).
+- Bạn cần review usability, accessibility hoặc trải nghiệm AI, hay muốn sửa trực
+  tiếp vào code. Dùng [`ak-enhance-ux-ax`](../kits/marketing/skills/enhance-ux-ax).
+- Bạn đã có thay đổi muốn thử và cần thiết kế, tính cỡ mẫu hoặc đọc kết quả
+  experiment. Dùng [`ak-ab-test-setup`](../kits/marketing/skills/ab-test-setup).
+- Bạn đang quyết định mức giá hoặc cách chia gói dịch vụ. Dùng
+  [`ak-pricing-strategy`](../kits/marketing/skills/pricing-strategy).
+- Câu hỏi là về keyword, indexing, schema hoặc technical SEO. Dùng
+  [`ak-seo`](../kits/marketing/skills/seo).
+
+## Xác định loại trang
+
+Mỗi loại được đánh giá theo mục tiêu riêng. Skill tự suy ra loại trang; nếu muốn
+chỉ định, thêm `--type` với `home`, `landing`, `pricing`, `feature`,
+`comparison` hoặc `blog`.
+
+| Loại trang | Trọng tâm review |
+| --- | --- |
+| Trang chủ | Màn hình đầu có nói rõ đây là gì, dành cho ai, và dẫn mỗi nhóm khách tới bước tiếp theo rõ ràng hay không. |
+| Landing page | Một hành động cho một nguồn traffic, và headline lặp lại đúng lời hứa đã kéo khách vào. |
+| Trang pricing | Việc chọn gói: khác biệt dễ so sánh, mỗi gói dành cho ai, điều khoản thanh toán rõ ràng. Không chấm như trang bán hàng. |
+| Trang tính năng | Công việc mà tính năng giải quyết, có cho thấy tính năng hoạt động, và bước tiếp theo giúp khách đánh giá tiếp. |
+| Trang so sánh | Thông tin về đối thủ chính xác và có ghi ngày, nói thật bên nào hợp hơn, và chi phí chuyển đổi. |
+| Bài blog | Một bước tiếp theo khớp chủ đề và giai đoạn của người đọc mà không cản việc đọc. |
+
+## Chuẩn bị trang và dữ liệu
+
+Đưa cho Skill URL của trang, đường dẫn file hoặc copy dán trực tiếp. Những thông
+tin sau giúp bản review cụ thể hơn nhiều:
+
+- Traffic đến từ đâu, kèm quảng cáo, email hoặc từ khóa tìm kiếm. Thiếu thông
+  tin này, các nhận xét về headline chỉ là giả thuyết.
+- Analytics như các bước funnel, nguồn, tỷ lệ thiết bị, event click hoặc scroll.
+- Heatmap, bản ghi phiên, câu trả lời khảo sát, ticket hỗ trợ hoặc ghi chú từ
+  cuộc gọi bán hàng.
+- Bằng chứng và tuyên bố mà bạn được phép công bố.
+
+Loại bỏ secret và dữ liệu cá nhân không cần thiết. Xác nhận Marketing Kit đã
+được cài cho đúng runtime và scope đang dùng; xem
+[Làm quen](../getting-started/onboarding).
+
+## Chạy Skill
+
+<Tabs items={['Claude Code', 'Cursor', 'Codex']}>
+  <Tab value="Claude Code">
+
+```text
+/ak-page-cro https://example.com/pricing --type pricing
+```
+
+  </Tab>
+  <Tab value="Cursor">
+
+```text
+/ak-page-cro https://example.com/pricing --type pricing
+```
+
+  </Tab>
+  <Tab value="Codex">
+
+```text
+$ak-page-cro https://example.com/pricing --type pricing
+```
+
+  </Tab>
+</Tabs>
+
+Bạn cũng có thể mô tả vấn đề bằng lời, ví dụ "trang này không chuyển đổi, nên
+sửa gì trước?", kèm copy và nguồn traffic. Trang được đánh giá theo ngôn ngữ và
+bối cảnh mua của chính nó, nên phương án copy giữ nguyên ngôn ngữ của trang trừ
+khi bạn yêu cầu khác.
+
+## Đọc bốn phần kết quả
+
+Bản review mở đầu bằng loại trang, mục tiêu chuyển đổi chính và dữ liệu đã có.
+Tiếp theo là bốn phần, luôn theo thứ tự dưới đây, tên phần bằng tiếng Anh như
+trong bảng. Phần không có gì để báo vẫn được giữ lại và ghi rõ như vậy.
+
+| Phần | Nội dung |
+| --- | --- |
+| **Quick Wins** | Thay đổi rủi ro thấp, làm ngay không cần test, kèm lý do và metric cần theo dõi. |
+| **High-Impact Changes** | Thay đổi lớn hơn như cấu trúc lại một phần hoặc đổi cách trình bày offer, kèm thêm công sức và người phụ trách. |
+| **Test Ideas** | Thay đổi không nên làm chỉ dựa vào phán đoán, mỗi ý có giả thuyết, metric chính và guardrail metric. Nếu traffic quá thấp để A/B test, bạn nhận cách kiểm tra định tính thay thế. |
+| **Copy Alternatives** | Hai đến ba phương án cho headline, subhead và CTA chính, kèm lý do ngắn. |
+
+Cuối bản review tách riêng điều đã xác minh, giả định và câu hỏi còn mở.
+
+Mỗi đề xuất hoặc dẫn dữ liệu bạn cung cấp hay yếu tố trên trang, hoặc được gắn
+nhãn giả thuyết (**Hypothesis**) kèm metric và chiều thay đổi để xác nhận. Tuyên
+bố còn cần chứng minh được đánh dấu `[verify]`.
+
+## Review khi chưa có analytics
+
+Bạn có thể chạy Skill chỉ với trang. Khi đó:
+
+- **Quick Wins** bắt đầu bằng mục gắn đo lường trước ("instrument first"), nêu
+  các event cần theo dõi như lượt xem trang theo nguồn, click CTA chính, độ sâu
+  scroll tới CTA, và bắt đầu cùng gửi form nếu có form.
+- Không phần nào nêu con số, tỷ lệ hay benchmark chuyển đổi.
+- Đề xuất dựa trên phán đoán được gắn nhãn giả thuyết.
+
+<Callout type="warn" title="Kiểm tra tuyên bố trước khi publish">
+  Skill không tự bịa tỷ lệ chuyển đổi, lời chứng thực, số khách hàng, logo,
+  rating, badge hay cam kết. Hãy xác nhận mọi mục `[verify]`, và nhờ kiểm tra các
+  tuyên bố về đối thủ được nêu tên, trước khi đưa lên trang.
+</Callout>
+
+## Xử lý khi kết quả chưa như ý
+
+| Triệu chứng | Bước tiếp theo |
+| --- | --- |
+| Lời khuyên về headline còn dè dặt | Nói rõ traffic đến từ đâu và dán quảng cáo, email hoặc từ khóa. |
+| Loại trang bị nhận sai | Chạy lại với `--type`. |
+| Test cần quá lâu mới đọc được | Dùng five-second test, bản ghi phiên hoặc phỏng vấn khách hàng. |
+| Trang cần cấu trúc mới | Viết lại với [`ak-copywriting`](../kits/marketing/skills/copywriting), hoặc dựng với [`ak-frontend-design`](../kits/marketing/skills/frontend-design). |
+| Runtime không tìm thấy Skill | Kiểm tra Kit đã cài, target và scope, khởi động lại runtime, rồi làm theo [Runtime không tìm thấy Skill hoặc Agent](../troubleshooting/runtime-cannot-find-skill-or-agent). |
+
+Sau khi chọn được ý tưởng test, tiếp tục với
+[`ak-ab-test-setup`](../kits/marketing/skills/ab-test-setup), hoặc quay lại
+[Tổng quan Marketing Kit](../kits/marketing).

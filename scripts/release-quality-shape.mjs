@@ -19,8 +19,9 @@ export const RELEASE_SHAPE_BASELINE = Object.freeze({
   // into Stable. Beta adds guides/destructive-command-guard,
   // guides/subscription-quota and the other reviewed Beta-ahead pages ahead of
   // the next promotion.
-  sourceRoutesPerLocaleChannel: { stable: 609, beta: 622 },
-  routesPerLocaleChannel: { stable: 608, beta: 621 },
+  // Beta also adds guides/page-cro.
+  sourceRoutesPerLocaleChannel: { stable: 609, beta: 623 },
+  routesPerLocaleChannel: { stable: 608, beta: 622 },
   reviewedSourceOnlyRoutes: [
     {
       route: 'changelog',

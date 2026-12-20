@@ -1,0 +1,148 @@
+---
+title: Diagnose a marketing page with ak-page-cro
+description: Find why a homepage, landing, pricing, feature, comparison, or blog page is not converting, and get a prioritized four-section review.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+
+Use the Marketing Kit Skill `ak-page-cro` to work out why one marketing page is not converting. The
+Skill names the page type and its single primary conversion goal, then returns a
+prioritized list of changes and copy options for you to review. It does not edit
+or publish the page, and it does not design or launch experiments.
+
+## Choose ak-page-cro for a marketing page
+
+### Use ak-page-cro when
+
+- A page gets visitors but too few take the next step.
+- You want to check the value proposition, headline, call to action (CTA), page
+  structure, proof, objection handling, and friction on one page.
+- You need test ideas and copy alternatives tied to a stated reason.
+
+### Choose another workflow when
+
+- A lead, contact, demo, or checkout form is the problem. Use
+  [`ak-form-cro`](../kits/marketing/skills/form-cro). If a form sits on a page you are reviewing,
+  `ak-page-cro` notes it and leaves the form itself to that Skill.
+- People sign up but do not activate: first run, empty states, first value. Use
+  [`ak-onboarding-cro`](../kits/marketing/skills/onboarding-cro).
+- You need a usability, accessibility, or AI-experience review, or want fixes
+  applied to code. Use [`ak-enhance-ux-ax`](../kits/marketing/skills/enhance-ux-ax).
+- You already have a change to test and need the experiment designed, sized, or
+  read. Use [`ak-ab-test-setup`](../kits/marketing/skills/ab-test-setup).
+- You are deciding price levels or packaging. Use
+  [`ak-pricing-strategy`](../kits/marketing/skills/pricing-strategy).
+- The question is keywords, indexing, schema, or technical SEO. Use
+  [`ak-seo`](../kits/marketing/skills/seo).
+
+## Know which page type you have
+
+Each type is judged against its own goal. The Skill infers the type from the
+page; add `--type` with `home`, `landing`, `pricing`, `feature`, `comparison`,
+or `blog` to set it yourself.
+
+| Page type | What the review focuses on |
+| --- | --- |
+| Homepage | Whether the first screen says what this is and who it is for, and sends each visitor segment to a clear next step. |
+| Landing page | One action for one traffic source, and a headline that repeats the promise that brought the visitor. |
+| Pricing page | Choosing a plan: comparable differences, who each plan is for, and clear billing terms. It is not judged as a sales page. |
+| Feature page | The job the feature solves, shown working, with a next step that continues the evaluation. |
+| Comparison page | Accurate, dated claims about the competitor, honest fit guidance, and the cost of switching. |
+| Blog post | One next step that matches the topic and the reader's stage without getting in the way of reading. |
+
+## Prepare the page and its evidence
+
+Give a page URL, a file path, or pasted copy. These make the review much more
+specific:
+
+- Where the traffic comes from, including the ad, email, or search query. Without
+  it, headline findings stay hypotheses.
+- Analytics such as funnel steps, source, device split, and click or scroll
+  events.
+- Heatmaps, session recordings, survey answers, support tickets, or sales-call
+  notes.
+- Proof and claims you are allowed to publish.
+
+Remove secrets and unnecessary personal records. Confirm Marketing Kit is
+installed for the runtime and scope you are using; see
+[Onboarding](../getting-started/onboarding).
+
+## Run the Skill
+
+<Tabs items={['Claude Code', 'Cursor', 'Codex']}>
+  <Tab value="Claude Code">
+
+```text
+/ak-page-cro https://example.com/pricing --type pricing
+```
+
+  </Tab>
+  <Tab value="Cursor">
+
+```text
+/ak-page-cro https://example.com/pricing --type pricing
+```
+
+  </Tab>
+  <Tab value="Codex">
+
+```text
+$ak-page-cro https://example.com/pricing --type pricing
+```
+
+  </Tab>
+</Tabs>
+
+You can also describe the problem in your own words, for example "why isn't this
+landing page converting?", and include the copy and traffic source. Pages are
+judged in their own language and buying context, so copy alternatives stay in the
+page's language unless you ask otherwise.
+
+## Read the four sections
+
+The review opens with the page type, its primary conversion goal, and the
+evidence that was available. Four sections follow, always in this order. A
+section with nothing to report says so instead of disappearing.
+
+| Section | What it contains |
+| --- | --- |
+| **Quick Wins** | Low-risk changes that can ship without a test, each with its reason and the metric to watch. |
+| **High-Impact Changes** | Larger changes such as restructuring a section or reframing the offer, also with effort and owner. |
+| **Test Ideas** | Changes that are unsafe to ship on judgment alone, each with a hypothesis, a primary metric, and a guardrail metric. If traffic is too low for an A/B test, you get a qualitative check instead. |
+| **Copy Alternatives** | Two or three options each for the headline, subhead, and primary CTA, with a short rationale. |
+
+The review closes by separating verified facts, assumptions, and open questions.
+
+Every recommendation either cites evidence you supplied or something on the page,
+or is labeled **Hypothesis** with the metric and direction that would confirm it.
+Claims that still need proof are marked `[verify]`.
+
+## Review a page without analytics
+
+You can run the Skill with only the page. In that case:
+
+- **Quick Wins** starts with an "instrument first" item that names the events to
+  track, such as page views by source, primary CTA clicks, scroll depth to the
+  CTA, and form start and submit where a form exists.
+- No section states a conversion number, rate, or benchmark.
+- Recommendations that rest on judgment are labeled as hypotheses.
+
+<Callout type="warn" title="Check claims before you publish">
+  The Skill does not invent conversion rates, testimonials, customer counts,
+  logos, ratings, badges, or guarantees. Confirm every `[verify]` item, and have
+  claims about a named competitor checked, before they go live.
+</Callout>
+
+## Troubleshoot the review
+
+| Symptom | Next step |
+| --- | --- |
+| Headline advice is tentative | Say where the traffic comes from and paste the ad, email, or query. |
+| The page type looks wrong | Run again with `--type`. |
+| A test would take too long to read | Use five-second tests, session recordings, or customer interviews. |
+| The page needs a new structure | Rewrite it with [`ak-copywriting`](../kits/marketing/skills/copywriting), or build it with [`ak-frontend-design`](../kits/marketing/skills/frontend-design). |
+| The runtime cannot find the Skill | Confirm the installed Kit, target, and scope, restart the runtime, then follow [Runtime cannot find a Skill or Agent](../troubleshooting/runtime-cannot-find-skill-or-agent). |
+
+Continue with [`ak-ab-test-setup`](../kits/marketing/skills/ab-test-setup) once you have chosen a test
+idea, or return to the [Marketing Kit overview](../kits/marketing).
