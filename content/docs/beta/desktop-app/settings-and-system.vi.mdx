@@ -155,7 +155,14 @@ tab Database.
 Index trống hoặc chưa dựng trả về các cửa sổ bằng 0 kèm trạng thái index, nên
 màn hình giải thích trạng thái rỗng thay vì hiển thị số 0 gây hiểu nhầm. Hãy
 dựng lại index từ tab Database khi các cửa sổ số liệu có vẻ cũ. Chỉ advanced
-polling, mô tả bên dưới, mới gửi dữ liệu ra khỏi máy này.
+polling, mô tả bên dưới, và báo cáo gateway của gói đăng ký do chính bạn kết nối
+mới gửi dữ liệu ra khỏi máy này.
+
+Nếu bạn đã kết nối một provider bằng
+[`ak subscriptions`](../guides/subscription-quota), việc đọc hạn mức sử dụng
+trong ứng dụng cũng đồng bộ kết nối đó ở chế độ nền, tối đa năm phút một lần.
+Kết nối gateway báo cáo các cửa sổ hạn mức lên MCP gateway của bạn; kết nối trên
+máy giữ chúng trên máy này.
 
 ### Advanced provider polling (thử nghiệm)
 

@@ -157,7 +157,14 @@ off, turn it back on in the Database tab.
 A cold or absent index returns zeroed windows together with an index state, so
 the view explains the empty state instead of showing a misleading zero. Rebuild
 the index from the Database tab when the windows look stale. Only advanced
-polling, described below, sends anything off this machine.
+polling, described below, and the gateway reports of a subscription you
+connected yourself send anything off this machine.
+
+If you connected a provider with
+[`ak subscriptions`](../guides/subscription-quota), reading usage limits in the
+app also syncs that connection in the background, at most every five minutes. A
+gateway connection reports its quota windows to your MCP gateway; a local
+connection keeps them on this machine.
 
 ### Advanced provider polling (experimental)
 

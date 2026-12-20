@@ -6,11 +6,12 @@ description: Collect a coding subscription's quota windows with ak subscriptions
 import { Callout } from 'fumadocs-ui/components/callout';
 
 `ak subscriptions` collects the quota windows of a coding subscription, such as
-how much of a five-hour or weekly limit is used and when it resets. You opt in
-one provider account at a time. By default the snapshots stay on this machine.
-If you choose, the command reports them to your AgentKit MCP gateway, which
-merges what all your devices report so that one subscription signed in on
-several machines counts once.
+how much of a five-hour or weekly limit is used and when it resets. Nothing is
+collected until you connect an account, one provider at a time or every
+supported one with [a single command](#connect-every-provider-at-once). By
+default the snapshots stay on this machine. If you choose, the command reports
+them to your AgentKit MCP gateway, which merges what all your devices report so
+that one subscription signed in on several machines counts once.
 
 The collector reads the same figures as
 [`ak usage limits`](../reference/cli/usage/limits). It adds no new provider
@@ -26,23 +27,46 @@ allowlisted fields, and it checks its own output against the gateway's format
 before sending anything.
 
 A snapshot never contains a token, an email address, a file path or the
-provider's raw account id. A gateway connection for a provider that reports an
-account id, currently Codex, sends a keyed digest of that id instead, so the
-gateway can tell your accounts apart. The gateway issues the key, and your
+provider's raw account id. A gateway connection for Codex or Claude sends a
+keyed digest of the account id instead, so the gateway can tell your accounts
+apart and follow an account switch. The gateway issues the key, and your
 machine keeps it in memory for one run only. Every device you own therefore
 reports the same digest for the same account, and the raw id never leaves your
-machine. Other providers, such as agy and OpenCode Go, and every local
-connection send no account digest. `ak subscriptions --help` describes the
+machine. agy, OpenCode Go and every local connection send no account digest.
+
+When `ak` pairs this device, it sends the gateway the device id, the provider,
+the integration the figures come from and, for Codex and Claude, the account
+digest. After that it sends snapshots. `ak subscriptions --help` describes the
 current behaviour of your build.
 
 Apart from `discover`, which you run yourself, nothing is read for the
-collector until you connect an account. A provider
-whose usage polling is off in your usage settings, or any provider while
-`AGENTKIT_USAGE_LIMITS_LOCAL_ONLY=1` is set, is neither read nor reported.
+collector until you run `connect`. A provider whose usage polling is off in
+your usage settings, or any provider while `AGENTKIT_USAGE_LIMITS_LOCAL_ONLY=1`
+is set, is neither read nor reported.
+
+### Claude
+
+The collector gets Claude's figures from the same reader as `ak usage limits`,
+which uses Claude Code's own sign-in. It adds no provider call or credential
+read of its own.
+
+- **Sent to your gateway:** the quota windows described above and the keyed
+  digest of the account id that Claude Code records when you sign in.
+- **Never sent to your gateway:** your Claude token or any other credential,
+  your email address, file paths and the raw account id.
+- **Account check:** the digest is attached only to figures that the usage
+  reader confirmed belong to that account. Unconfirmed figures on a connection
+  that has no account digest yet go without one. Once the connection has a
+  digest, they are neither sent nor kept until a later reading is confirmed. A
+  token in `ANTHROPIC_OAUTH_TOKEN` that belongs to another account is never
+  reported under the signed-in one; the sync result says what to do.
+
+A local Claude connection sends nothing to a gateway.
 
 ### Privacy notes
 
-- Connecting is per account and opt-in. Local-only is the default.
+- Connecting is opt-in: you run `connect` for one provider, or `connect --all`
+  for every supported one. Local-only is the default.
 - Only allowlisted quota fields are reported. Tokens, emails, paths and raw
   account ids are never sent.
 - The digest key stays in memory for one run and is never written to disk or
@@ -67,15 +91,39 @@ from local state only.
 
 ### Supported providers
 
-The collector reports a subset of the providers that `ak usage` reads, such as
-Codex, Antigravity (`agy`) and OpenCode Go. Claude, Cursor and Grok are not
-supported yet, even though `ak usage` shows their figures locally. Reporting a
-provider's figures to a gateway waits for a review of that provider's terms and
-data handling. `discover` is the current list. Connecting an unsupported
-provider fails with `subscriptions.unsupported_provider`, and no setting works
-around it.
+The collector reports Claude, Codex, Antigravity (`agy`) and OpenCode Go.
+Cursor and Grok are not supported yet, even though `ak usage` shows their
+figures locally. Reporting a provider's figures to a gateway waits for a review
+of that provider's terms and data handling. `discover` is the current list.
+Connecting an unsupported provider fails with
+`subscriptions.unsupported_provider`, and no setting works around it.
 
 ## Connect an account
+
+### Connect every provider at once
+
+```bash
+ak subscriptions connect --all             # keep the snapshots on this machine
+ak subscriptions connect --all --gateway   # report them to your gateway
+```
+
+`--all` reads each supported provider once and connects every one that returns
+figures. With `--gateway` it signs in at most once for all of them. It takes
+neither a provider name nor `--account`. If `ak subscriptions connect --help`
+does not list `--all`, update with `ak self-update`.
+
+The command reports one result per provider and exits 0 once it has handled
+them all, so read each result, or `data.results[].result` with `--json`:
+
+| Result | Meaning |
+| --- | --- |
+| `connected` | The provider is now connected. With `--gateway`, the line also shows the first report, or why the pairing waits. |
+| `unchanged` | It was already connected and was left as it is. To switch between local and gateway mode, disconnect it first. |
+| `paired_again` | An existing gateway connection was paired again. |
+| `account_required` | The provider reports several accounts. `ak` never guesses; run the `--account` command listed for the one you mean. |
+| `unreadable` | The provider returned no figures. Run the step the result names. |
+| `local_only` | Usage polling is off for this provider on this machine, so there is nothing to collect. |
+| `failed` | Connecting failed. The result names the error and the next step. |
 
 ### Keep it local
 
@@ -109,13 +157,26 @@ usable sign-in, then asks the gateway to pair the device for that account:
    browser on any device, then confirm the code. This works on a headless
    machine or over SSH, because the browser does not need to run where `ak`
    runs. The sign-in holds only the `subscriptions:report` scope.
-2. **Approve the pairing.** Approve the device in the AgentKit console. The
-   pairing waits 10 minutes for your decision. `ak` never approves it for you.
-   For a provider that sends no account digest, such as agy or OpenCode Go,
-   also link the device to an account in the console.
-3. **Sync.** Run `ak subscriptions sync`. After the first report, `ak usage
-   limits` also sends a bounded update for connected providers at most every
-   five minutes, without changing its own output.
+2. **Connect.** Running `connect --gateway` is your decision, so the gateway
+   normally connects the pairing at once. You do not have to approve it in the
+   console.
+3. **First report.** `ak` then syncs that connection, waiting up to 30 seconds,
+   so the gateway has figures right away.
+
+The gateway leaves a pairing for you to decide in the AgentKit console only in
+these cases:
+
+- The provider has no stable account id (agy, OpenCode Go) and you have several
+  accounts of it on the gateway, so you choose the account.
+- You unlinked this device's binding in the console.
+- Another app already reports for that binding.
+- You reached the gateway's device or account limit.
+- The gateway asks for approval of every device.
+
+A waiting pairing stays open for 10 minutes. `ak` never approves it for you. The
+output lists the possible causes, the console page where you decide the pairing
+and the command to run afterwards. Once it has expired, or after you free a
+device or account slot, run `connect --gateway` again.
 
 `--url` or `AK_MCP_GATEWAY_URL` points the command at another gateway. If a
 gateway does not serve subscriptions, `connect --gateway` exits 5 with
@@ -130,6 +191,21 @@ grant and refuses it.
 To change an account or switch between local and gateway mode, disconnect
 first, then connect again.
 
+## Automatic syncs
+
+After a gateway connection you do not have to run `sync` yourself each time.
+These also update connected providers when they read your usage limits, at most
+every five minutes:
+
+- [`ak usage limits`](../reference/cli/usage/limits), without changing its own
+  output.
+- The [desktop app](../desktop-app/settings-and-system#read-provider-usage-limits),
+  in the background.
+- The [`ak config` dashboard](../reference/cli/config), in the background.
+
+Local connections are updated the same way, and their snapshots stay on this
+machine. Run `ak subscriptions sync` when you want fresh figures now.
+
 ## Read sync results
 
 `sync` exits 0 when it handled every connection, even when a snapshot waits or
@@ -137,20 +213,20 @@ was dropped. Read each connection's result in the output, or
 `data.results[].result` with `--json`. Every result other than `accepted`,
 `duplicate` and `stored_locally` names its next step.
 
-- `awaiting_approval`: the pairing still waits for your approval in the console.
-  The snapshot waits and is sent after you approve.
+- `awaiting_approval`: the gateway left the pairing for you to decide, for
+  example to choose an account or because the binding was unlinked. The result
+  names the console page. The snapshot waits until you decide.
 - `queued`: the gateway could not be reached or asked to slow down. Only the
   newest snapshot is kept. A snapshot more than a day old is dropped.
 - `sign_in_required` or `grant_unknown`: run the `connect … --gateway` command
   the result names. It signs in again when needed and pairs the device again,
-  and you approve the new pairing in the console. `grant_unknown` means the
+  and the gateway connects the new pairing unless one of the
+  [waiting cases](#report-to-your-gateway) applies. `grant_unknown` means the
   gateway does not find the pairing under your current sign-in, because a new
   sign-in starts a new gateway session. It does not mean the pairing was
   revoked.
-- `device_not_linked`: the pairing is approved, but the device is not linked
-  to an account yet. This is expected for a provider that sends no account
-  digest. Link the device to an account in the AgentKit console, then run
-  `sync` again.
+- `device_not_linked`: this device's binding was unlinked in the AgentKit
+  console. Link it again there, then run `sync` again.
 - `grant_ended`: the pairing was denied, expired or revoked. Follow the
   reconnect command the result names.
 
@@ -198,7 +274,7 @@ its remediation.
 
 | Exit | Meaning | What to do |
 | --- | --- | --- |
-| 0 | Success | Nothing. For `sync`, read each result. |
+| 0 | Success | Nothing. For `sync` and `connect --all`, read each result. |
 | 1 | Command failure, for example the provider returned no figures or is not polled, the local state is damaged, or the gateway metadata is invalid | Follow the step the error names. Otherwise retry with `--verbose` and report the error. |
 | 2 | Invalid arguments, an unsupported provider, several accounts and no `--account`, or the gateway refused the request this `ak` version sent | Run `ak subscriptions discover` for provider ids and account labels, or update `ak` with `ak self-update` if the gateway refused the request. |
 | 3 | `disconnect` of a gateway connection was not confirmed; nothing changed | Confirm on a terminal, or pass `--yes`. |
